@@ -39,3 +39,19 @@
 **Проверка:** `npm run build` — успех (tsc -b + vite build, ~290ms). `npm test` — тестов пока нет (Фаза 3+), vitest выходит с кодом 1 «No test files found» — ожидаемо на этом этапе.
 
 **Не сделано (вне задачи):** Фазы 3–8 (чистая логика с тестами, ingest, Edge Function, чат-UI, CI/CD, интеграция).
+
+---
+
+## 2026-08-27 — Фазы 3–5: чистая логика (TDD), ingest, Edge Function
+
+**Фаза 3 (чистая логика, TDD):** реализованы `src/lib/{types,chunk,prompt,sources}.ts` через TDD (тест → RED → реализация → GREEN). Тесты `src/tests/{chunk,prompt,sources}.test.ts` — 6 юнит-тестов, все зелёные. Коммиты: `feat: text chunking`, `feat: prompt building`, `feat: source dedup + types`.
+
+**Фаза 4 (ingest):** `scripts/ingest.mjs` — Node-скрипт (читает `.env.local`, Cohere embed-v4.0, идемпотентная вставка в Supabase). НЕ запускался (нет ключей — Фаза 8). Коммит `feat: ingest script (chunk + cohere embed + insert)`.
+
+**Фаза 5 (Edge Function):** `supabase/functions/chat/index.ts` — Deno RAG-эндпоинт (эмбеддинг вопроса → RPC `match_chunks` → фильтр similarity>0.25 → промпт → Cohere command-r → ответ+источники; CORS; обработка ошибок). Файл вне tsconfig — на сборку не влияет. Коммит `feat: chat edge function (RAG endpoint)`.
+
+**Адаптация:** в `tsconfig.app.json` добавлен `"vitest/globals"` в `types` — иначе `tsc -b` не видел глобальные `test`/`expect` из тест-файлов и ломал `npm run build`. Смысл кода не менялся.
+
+**Проверка:** `npm test` — 6 passed. `npm run build` — успех (tsc -b + vite build). ingest.mjs и edge function НЕ входят в сборку src/.
+
+**Concern (Фаза 8):** точные имена полей Cohere v2 API (`output_dimension`, `embedding_types`, `message.content[0].text`) требуют проверки реальным вызовом после получения ключа.
