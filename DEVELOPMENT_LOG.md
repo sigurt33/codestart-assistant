@@ -55,3 +55,15 @@
 **Проверка:** `npm test` — 6 passed. `npm run build` — успех (tsc -b + vite build). ingest.mjs и edge function НЕ входят в сборку src/.
 
 **Concern (Фаза 8):** точные имена полей Cohere v2 API (`output_dimension`, `embedding_types`, `message.content[0].text`) требуют проверки реальным вызовом после получения ключа.
+
+---
+
+## 2026-08-27 — Фазы 6–7: чат-UI и CI/CD
+
+**Фаза 6 (клиент):** `src/lib/api.ts` (`isConfigured`, `ask()` — вызов Edge Function). Компоненты `src/components/{ThemeToggle,SourceChips,Message,Examples,Chat}.tsx`, обновлены `src/App.tsx` и `src/main.tsx` — код дословно по плану. Добавлен `src/vite-env.d.ts` (типизация `ImportMetaEnv`: `VITE_CHAT_URL`, `VITE_SUPABASE_ANON_KEY`) — иначе TS strict не типизировал `import.meta.env.VITE_*`. Удалён неиспользуемый `src/App.css`. Коммит `722f57e` `feat: chat UI (messages, sources, examples, theme)`.
+
+**Фаза 7 (CI/CD):** `.github/workflows/deploy.yml` — GitHub Pages через Actions (build + upload-pages-artifact + deploy-pages), секреты `VITE_CHAT_URL`/`VITE_SUPABASE_ANON_KEY`. Триггер на обе ветки `[main, master]` (репо на master). `index.html`: title «КодСтарт — AI-ассистент», favicon href сделан относительным (`./favicon.svg`) — чтобы не было 404 на Pages по подпути `/codestart-assistant/`.
+
+**Адаптации под TS/React 19:** добавлен `src/vite-env.d.ts` (типы env). Больше правок не потребовалось — компоненты типизируются под React 19 без изменений смысла.
+
+**Проверка:** `npm run build` — успех (tsc -b + vite build, ~200ms, типы чистые). `npm test` — 6 passed. Без `.env.local` `import.meta.env.VITE_*` = undefined → сборка проходит, рантайм покажет баннер «не настроено» через `isConfigured` (ожидаемо). В `dist/index.html` favicon и title корректны.
