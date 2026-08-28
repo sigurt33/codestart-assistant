@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
     const system = 'Ты — ассистент онлайн-школы «КодСтарт». Отвечай КРАТКО и по-русски, ТОЛЬКО на основе контекста. Если ответа нет — скажи об этом, не выдумывай.'
     const cr = await fetch('https://api.cohere.com/v2/chat', {
       method: 'POST', headers: { authorization: `Bearer ${cohere}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: 'command-r', messages: [
+      body: JSON.stringify({ model: 'command-r-08-2024', messages: [
         { role: 'system', content: system },
         { role: 'user', content: `Контекст:\n${context}\n\nВопрос: ${question}` },
       ]}),
